@@ -1,0 +1,10 @@
+{
+  "name": "question-pour-un-echantillon-noel",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "dev": "netlify dev", "build": "echo 'Static app + Netlify Server'" },
+  "dependencies": { "@netlify/blobs": "^10.5.0" },
+  "devDependencies": { "netlify-cli": "^27.17.0" }
+}

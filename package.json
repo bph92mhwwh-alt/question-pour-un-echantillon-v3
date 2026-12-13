@@ -1,0 +1,83 @@
+# Question pour un échantillon – Édition Noël (v2 test)
+
+Cette version corrige les trois problèmes signalés lors du premier essai :
+- les photos importées sont immédiatement visibles dans l'éditeur et sur l'écran TV ;
+- la création du salon génère un code affiché dans `/edit` et `/tv` ;
+- l'animateur peut lancer une question depuis le panneau de contrôle.
+
+Elle ne dépend plus de Supabase. Le serveur utilise **Netlify Server** et les données du projet sont conservées dans **Netlify Blobs** (stockage persistant du site). La sauvegarde en ligne utilise maintenant Netlify Blobs par défaut : elle ne tente plus d’écrire dans le système de fichiers en lecture seule de l’instance serveur.
+
+## Avant de déployer
+
+Cette version utilise Netlify Server, qui est en **accès anticipé (Early Access)** au 13 décembre 2026. Il faut que cette fonctionnalité soit disponible/activée pour ton compte Netlify. Elle nécessite Node.js 24 et Netlify CLI 27.17.0 ou plus récent. Les limites et la facturation peuvent évoluer pendant cette période.
+
+Documentation officielle :
+- https://docs.netlify.com/build/server/
+- https://docs.netlify.com/build/server/get-started/
+- https://docs.netlify.com/build/data-and-storage/netlify-blobs/
+
+## Déploiement sur Netlify
+
+1. Décompresse ce ZIP.
+2. Mets le contenu du dossier `qpe-noel-netlify` dans un dépôt GitHub.
+3. Dans Netlify, importe ce dépôt comme nouveau site.
+4. Vérifie que le répertoire publié est la racine du projet (le fichier `netlify.toml` le configure déjà).
+5. Dans les paramètres du projet Netlify, vérifie que **Netlify Server Early Access** est disponible/activé pour ton compte.
+6. Déclenche un déploiement.
+7. Ouvre l'adresse du site, puis ajoute `/edit`.
+
+Le projet crée automatiquement son espace de stockage Netlify Blobs à la première utilisation. Aucune base SQL, aucun compte Supabase, aucune clé API à copier et aucun schéma SQL à exécuter ne sont nécessaires.
+
+## Lancer une partie
+
+1. Ouvre `https://TON-SITE.netlify.app/edit`.
+2. Mot de passe animateur initial : **0000**.
+3. Crée ou modifie tes diapositives.
+4. Clique sur **Créer un salon**.
+5. Le code `NOEL1234` (exemple) s'affiche dans l'espace animateur et sur `/tv`.
+6. Les participants ouvrent `https://TON-SITE.netlify.app/play`, saisissent leur prénom et le code.
+7. Une fois les joueurs connectés, clique sur **Lancer cette question**.
+8. Utilise Suivante / Précédente, Pause / Reprise et Clôturer pour piloter la partie.
+9. Les réponses apparaissent dans l'espace animateur. Tu désignes manuellement le gagnant.
+
+## Ce qui fonctionne dans cette version de test
+
+- Trois espaces : `/edit`, `/tv`, `/play`.
+- Code de salon sans QR code ; les participants peuvent être sur des réseaux différents.
+- Sauvegarde du projet et des images côté serveur Netlify.
+- Ajout, duplication, suppression et réorganisation des diapositives.
+- Titre, texte, modes oral / écrit / choix multiples / présentation.
+- Chronomètre (aucun, 10, 15, 20, 30, 45, 60 ou durée personnalisée).
+- Chronomètre calculé à partir de l'heure du serveur ; réponses bloquées après expiration.
+- Une réponse par participant et par question ; impossible de la modifier après validation.
+- Liste des participants figée au lancement de chaque question : les nouveaux arrivants pourront répondre à la question suivante.
+- Fermeture automatique lorsque tous les participants présents au lancement ont répondu.
+- Réponses privées entre joueurs ; notes et réponse correcte ne sont jamais envoyées aux téléphones.
+- Choix manuel du gagnant depuis les réponses ou la liste des participants.
+- Import d'une photo par diapositive (2 Mo maximum pour cette version), stockée avec le projet.
+
+## Limites connues de cette version
+
+C'est une **version de test fonctionnelle des parcours principaux**, pas encore le produit final complet décrit dans le cahier des charges. Restent notamment à développer :
+- éditeur réellement libre façon PowerPoint (déplacement, redimensionnement, recadrage et plusieurs images indépendantes) ;
+- modification/validation manuelle des réponses approximatives et historique complet des gagnants/cadeaux ;
+- export/import complet du projet ;
+- sécurité de production plus robuste que le code animateur initial ;
+- tests de charge et de concurrence sur un grand nombre de joueurs.
+
+Pour le premier essai, utilise un petit groupe. Le serveur est configuré pour sérialiser les écritures dans une instance ; les limites Netlify Server Early Access dépendent du forfait et du nombre d'instances autorisées.
+
+## Tester en local (facultatif)
+
+Il faut Node.js 24 ou plus récent.
+
+Dans le dossier du projet :
+```bash
+npm install
+npx netlify dev
+```
+Ouvre l'adresse locale indiquée par Netlify CLI. En mode local, Netlify CLI émule les services Netlify nécessaires au développement. Pour forcer un fichier JSON local hors de Netlify, définis `QPE_LOCAL_STORAGE=1`. Les données locales de test ne sont pas automatiquement transférées vers le site publié. Pour jouer avec des téléphones depuis des réseaux différents, il faut déployer le projet sur Netlify.
+
+## Important : mot de passe
+
+Le mot de passe initial reste **0000**, comme demandé. Change-le avant toute utilisation publique en définissant la variable d'environnement `HOST_PASSWORD` dans les paramètres Netlify. Ne partage pas le lien animateur avec les participants.
